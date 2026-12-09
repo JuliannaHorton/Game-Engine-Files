@@ -10,11 +10,11 @@ This project required the development of a variety of systems, such as Asset Man
 
 Keeping my OOP principles in mind, I had to ask questions such as: 
 
-*What would be the appropriate Data Structure here?*
+* *What would be the appropriate Data Structure here?*
 
-*What features and values would my 'Users' want access to?*
+* *What features and values would my 'Users' want access to?*
 
-*Is there a design pattern I can use to make this more efficient, scalable, or even readable for other developers?*
+* *Is there a design pattern I can use to make this more efficient, scalable, or even readable for other developers?*
 
 Below I will be going over these key features and systems, while emphasizing how they work and why that design was chosen, as well as areas I would like to improve. Its not a perfect Engine of course, but I believe it was and continues to be a good exercise in how a real system or tool might work
 
@@ -25,11 +25,11 @@ The Game Object Management System provides a flexible way to manage how game obj
 
 This system is built around three ideas:
 
-**Selective Registration:** Each game object can be independently registered or deregistered, both from a scene and for individual traits, ensuring that only the objects requiring specific functionalities are processed. This avoids unnecessary updates and rendering operations while allowing developers to control how their objects interact within the scene they are creating.
+* **Selective Registration:** Each game object can be independently registered or deregistered, both from a scene and for individual traits, ensuring that only the objects requiring specific functionalities are processed. This avoids unnecessary updates and rendering operations while allowing developers to control how their objects interact within the scene they are creating.
 
-**Centralized Scene Management:** Each trait has a dedicated manager responsible for storing and processing registered objects. The Scene coordinates these managers, invoking their respective operations during the game loop. This separates the responsibilities of updating, rendering, handling input, managing alarms, and processing collisions from the game objects themselves.
+* **Centralized Scene Management:** Each trait has a dedicated manager responsible for storing and processing registered objects. The Scene coordinates these managers, invoking their respective operations during the game loop. This separates the responsibilities of updating, rendering, handling input, managing alarms, and processing collisions from the game objects themselves.
 
-**Controlled Registration:** A Command Pattern queues registration and deregistration requests for the Scene to process, allowing developers control over which traits a GameObject has and whether it is active within a Scene, while also allowing internal control over these operations, including when a command is processed. Additionally, the Attorney Pattern provides controlled access to internal engine operations, maintaining encapsulation and consistency throughout the object's lifecycle and game loop.
+* **Controlled Registration:** A Command Pattern queues registration and deregistration requests for the Scene to process, allowing developers control over which traits a GameObject has and whether it is active within a Scene, while also allowing internal control over these operations, including when a command is processed. Additionally, the Attorney Pattern provides controlled access to internal engine operations, maintaining encapsulation and consistency throughout the object's lifecycle and game loop.
 
 ### How the system works
 As mentioned above, the Game Object Management System is built around a collection of inheritable traits, each representing a specific type of functionality that a game object can use. These include Drawable, Updatable, Inputable, Alarmable, and Collidable. The GameObject class inherits from these traits, allowing user-created objects to access the functionality they need while independently registering and deregistering each trait with the engine.
@@ -213,15 +213,15 @@ Ultimately, the Command Pattern helps maintain stability throughout the game loo
 ## Asset Management
 
 ### Overview
-The asset management system provides a centralized way to load, store, retrieve, and manage assets throughout the game engine. It uses dedicated managers for different resources, these include: models, textures, and shaders.
+The asset management system provides a centralized way to load, store, retrieve, and manage assets throughout the game engine. It uses dedicated managers for different resources, these include: **models**, **textures**, and **shaders**.
 
 This system is built around three ideas:
 
-**Centralized Resource Management:** Each asset type has its own class and is registered, stored, and retrieved through dedicated managers
+* **Centralized Resource Management:** Each asset type has its own class and is registered, stored, and retrieved through dedicated managers
 
-**Accessibility:** These managers are Singleton-based, providing a globally accessible interface that allows developers to retrieve assets at any time for the objects and systems they create (Note: I understand the controversy around Singletons, but stick with me and I'll explain this choice more below)
+* **Accessibility:** These managers are Singleton-based, providing a globally accessible interface that allows developers to retrieve assets at any time for the objects and systems they create (Note: I understand the controversy around Singletons, but stick with me and I'll explain this choice more below)
 
-**Controlled Lifecycle Management:** An Attorney-Pattern restricts access to sensitive operations. This allows the engine to strictly control the initialization and termination of assets, while keeping those operations entirely inaccessible to general users through the managers' public interfaces.
+* **Controlled Lifecycle Management:** An Attorney-Pattern restricts access to sensitive operations. This allows the engine to strictly control the initialization and termination of assets, while keeping those operations entirely inaccessible to general users through the managers' public interfaces.
 
 All of this maintains a management system that prioritizes ease of use for developers while maintaining centralized control over private engine-level resources.
 
@@ -350,4 +350,134 @@ The AssetAttorney provides a restricted access to engine-level operations, inclu
 The managers keep these operations private, only granting access to the main Engine class class via the Asset Attorney, creating a distinction between ordinary asset access and control over the asset system's lifecycle.
 
 This way the initialization and cleanup process is completely seperate from 'Users'.
+
+
+## Collision System
+
+### Overview
+
+The Collision Management System provides a flexible way for game objects to detect and respond to collisions with other objects in the engine. It uses an inheritable Game Object trait called Collidable that allows Game Objects to register themselves with the collision system. This allows 'Users' to define its volume type and to define what the object should do once it collides. 
+
+The system supports three different types of collision volumes: Bounding Spheres (BSphere), Axis-Aligned Bounding Boxes (AABB), and Oriented Bounding Boxes (OBB). Each volume provides a different approach to representing an object's physical boundaries, allowing developers to choose between simpler collision checks and more precise geometric testing.
+
+Key Ideas in this system:
+
+* **Layered Collision Detection:** To reduce expensive collision calculations, the system uses multiple stages of testing rather than immediately checking every individual object. First, a group-level AABB checks for potential collisions between groups. If the groups overlap, individual Bounding Spheres are tested, since sphere intersection tests are cheaper than box tests. Finally, only objects that pass both checks undergo a detailed collision test using their assigned collision volumes.
+
+* **Polymorphic Collision Detection:** The Collision Volume classes use the Visitor Pattern to determine which intersection algorithm should be executed based on the types of the two volumes being tested. This allows different combinations of collision volumes to be tested without requiring a single large collection of conditional statements.
+
+* **Centralized Collision Management:** Like other Game Object traits, Collidables are stored and handled in a CollisionManager. This manages collections of registered collidable objects and processes collision test commands.
+
+### How the System Works
+
+As mentioned above, the collision system is divided into several stages. Game objects first identify themselves as Collidable, which will register them with the appropriate collision group, and update their collision data. The CollisionManager then handles the testing process, using increasingly precise collision checks to determine which objects are actually intersecting.
+
+### Layered Collision Detection: 
+
+Before performing detailed collision tests between individual objects, the system uses a broad-phase approach to reduce the number of potential collisions. This responsibility is handled by the CollidableGroup class.
+
+Each collision group maintains a collection of registered Collidable objects, along with two AABB volumes. The theBox variable below represents the overall bounding box of the entire collision group, while TestBox is used as temporary storage when calculating the group's boundaries.
+
+
+```cpp
+class CollidableGroup
+{
+private:
+
+    using CollidableCollection =
+        std::list<Collidable*>;
+
+    CollidableCollection ColCollection;
+
+    // For calculating group AABB box
+    CollisionAABB* theBox;
+    CollisionAABB* TestBox;
+
+public:
+
+    void ComputeBox();
+
+    // Register a gameobject to a collidable group
+    void Register(
+        Collidable* col,
+        ColCollectionRef& ref);
+
+    // Deregister a gameobject from a collidable group
+    void Deregister(
+        const ColCollectionRef& ref);
+};
+
+void CollidableGroup::ComputeBox()
+{
+    auto Col = ColCollection.begin();
+
+    const CollisionBSphere& Sphere1 =
+        (*Col)->GetDefaultBSphere();
+
+    theBox->ComputeData(Sphere1);
+
+    ++Col;
+
+    while (Col != ColCollection.end())
+    {
+        TestBox->ComputeData((*Col)->GetDefaultBSphere());
+        theBox->CombineValues(*TestBox);
+
+        ++Col;
+    }
+}
+```
+
+The CombineValues() function expands the group's minimum and maximum coordinates whenever another object's boundaries extend beyond the current group boundaries. This produces one large AABB that contains all the Bounding Spheres belonging to the group.
+
+The purpose of this approach is to provide a broad-phase boundary that can be tested before checking individual objects. If two group-level bounding boxes do not intersect, there is no need to perform detailed collision checks between the objects contained in those groups.
+
+This helps reduce unnecessary collision calculations, particularly when a scene contains many objects distributed across different areas.
+
+### Polymorphic Collision Detection: 
+Once the broad-phase checks identify potentially intersecting groups, the system can perform more detailed collision tests between individual objects. These tests use the collision volume selected by each object.
+
+The CollisionVolume class defines the common interface for all collision volume types:
+
+```cpp
+class CollisionVolume
+{
+public:
+
+    virtual void ComputeData(
+        const Model* mod,
+        const Matrix& mat) = 0;
+
+    virtual void DebugView(const Vect& col) const = 0;
+
+    virtual bool IntersectAccept(
+        const CollisionVolume& other) const = 0;
+
+    virtual bool IntersectVisit(
+        const CollisionBSphere& other) const = 0;
+
+    // Both AABB Bounding Box and OBB Bouding Box inherit from 'CollisionBox'
+    virtual bool IntersectVisit(
+        const CollisionBox& other) const = 0;
+
+    virtual ~CollisionVolume() = default;
+};
+```
+
+Each derived collision volume implements these functions according to its specific representation. The system uses polymorphism and the Visitor Pattern to determine which intersection function should be executed.
+
+For example, when an AABB is tested against an OBB, the system eventually calls:
+
+```cpp
+bool CollisionAABB::IntersectVisit(
+    const CollisionOBB& other) const
+{
+
+    return MathTools::Intersect(other, *this);
+
+}
+```
+This allows each Collision to be directly taken to its correct calculation, despite the variety of volumes and calculations needed between each one. MathTools is where these calculations take place, providing a centralized location for all math computations needed.
+
+
 
