@@ -211,33 +211,22 @@ Here is some Diagrams of the system:
 
 ## Command Pattern - Registration Flow
 
+
 ```mermaid
 flowchart TD
     A["GameObject / Trait"]
-    B["Submit Registration or Deregistration"]
-    C["SceneAttorney"]
-    D["Scene::SubmitCommand()"]
-    E["SceneRegister Command Queue"]
-    F["Scene::Update()"]
-    G["Execute Commands in FIFO Order"]
-    H["Registration / Deregistration Command"]
-    I["Scene Registration Function"]
-    J["Appropriate Manager"]
-    K["Manager Collection Updated"]
-    L["Managers Process Registered Objects"]
+    B["Scene"]
+    C["SceneRegister"]
+    D["Registration Command"]
+    E["Trait Manager"]
 
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-    E --> F
-    F --> G
-    G --> H
-    H --> I
-    I --> J
-    J --> K
-    K --> L
+    A -->|"Submit Registration / Deregistration"| B
+    B -->|"Add Command to Queue"| C
+    C -->|"Execute Queued Commands (FIFO)"| D
+    D -->|"Register / Deregister Object"| E
+    E -->|"Store or Remove Object"| F["Manager Collection"]
 ```
+
 
 
 
