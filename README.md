@@ -1,5 +1,7 @@
 # Game-Engine-Files
-This is  a collection of my files from my Game Engine that I created over the course of 2 quarters at DePaul. Will be uploading somehthing soon that can be ran, but for now this is good for reference. Below is some more info on different systems
+This repository is a collection of source files from Polliwog, a custom game engine I built over two quarters at DePaul University. I named it after the transitional stage between a tadpole and an adult frog (the idea was that this being my first engine marks a major step in my growth as a software engineer... although in hindsight, typing out "Polliwog" across dozens of files taught me the value of shorter project names).
+
+Note: I’ll be uploading a runnable build soon, but for now, this serves as a reference for my codebase. Below is a breakdown of the engine's core systems.
 
 ## Introduction
 Over 6 months I developed a custom game engine from scratch, utilizing C++ and Direct X 11. To test this Engine I also built a game inside of my engine (this is the video below). 
@@ -207,26 +209,145 @@ This provides a centralized and predictable point for handling registration chan
 
 Ultimately, the Command Pattern helps maintain stability throughout the game loop while giving developers the flexibility to dynamically register and deregister objects during gameplay.
 
-Here is some Diagrams of the system: 
 
-## Command Pattern - Registration Flow
+## Asset Management
+
+### Overview
+The asset management system provides a centralized way to load, store, retrieve, and manage assets throughout the game engine. It uses dedicated managers for different resources, these include: models, textures, and shaders.
+
+This system is built around three ideas:
+
+**Centralized Resource Management:** Each asset type has its own class and is registered, stored, and retrieved through dedicated managers
+
+**Accessibility:** These managers are Singleton-based, providing a globally accessible interface that allows developers to retrieve assets at any time for the objects and systems they create (Note: I understand the controversy around Singletons, but stick with me and I'll explain this choice more below)
+
+**Controlled Lifecycle Management:** An Attorney-Pattern restricts access to sensitive operations. This allows the engine to strictly control the initialization and termination of assets, while keeping those operations entirely inaccessible to general users through the managers' public interfaces.
+
+All of this maintains a management system that prioritizes ease of use for developers while maintaining centralized control over private engine-level resources.
+
+### How the system works
+
+As mentioned above, each asset type has its own dedicated asset class and manager. The asset class is responsible for holding the data associated with an individual asset, along with any relevant default values. The corresponding manager handles the loading, storage, and retrieval of assets requested by the User.
+
+For example, Texture represents an individual texture resource, while TextureManager manages the collection of textures available to the application. This separation of responsibilities allows each asset type to be managed independently. Below you can see the header files of the Texture and Texture manager classes. 
 
 
-```mermaid
-flowchart TD
-    A["GameObject / Trait"]
-    B["Scene"]
-    C["SceneRegister"]
-    D["Registration Command"]
-    E["Trait Manager"]
+```cpp 
+class Texture
+{
+public:
 
-    A -->|"Submit Registration / Deregistration"| B
-    B -->|"Add Command to Queue"| C
-    C -->|"Execute Queued Commands (FIFO)"| D
-    D -->|"Register / Deregister Object"| E
-    E -->|"Store or Remove Object"| F["Manager Collection"]
+    // ... Constructors
+
+    // ... Extra Methods
+
+    int getWidth() { return width; };
+    int getHeight() { return height; };
+
+    const WCHAR* Texture::getName();
+
+private:
+
+    //
+    // Texture Data
+    //
+    ID3D11ShaderResourceView* mpTextureRV;
+    ID3D11SamplerState* mpSampler;
+
+    // ... Constructors
+
+    int width;
+    int height;
+
+    const WCHAR* assetName;
+};
+
+class TextureManager
+{
+    friend class AssetAttorney;
+
+public:
+
+    enum class DefaultTextures
+    {
+        PolliwogDefaultTexture,
+        PolliwogBubbleTexture,
+        PolliwogTextTexture,
+    };
+
+private:
+
+    //
+    // Singleton
+    //
+    static TextureManager* ptrInstance;
+
+    static TextureManager& Instance()
+    {
+        if (ptrInstance == nullptr)
+            ptrInstance = new TextureManager();
+
+        return *ptrInstance;
+    }
+
+    // Called by Engine when program exits
+    static void Terminate();
+
+    //
+    // Methods for loading and getting Assets
+    //
+    // Also in public, so 'User' can call these methods via Singleton
+    //
+    void privLoad(std::string, std::wstring); // key name, renderfile
+    void privLoad(std::string, Vect Color);   // key name, renderfile
+
+    Texture* privGet(std::string name);
+    Texture* privGet(DefaultTextures);
+
+    // Called privately by Engine when program first runs
+    static void privLoadDefaultResources();
+
+    // ... Extra Methods
+
+    //
+    // Data Structure: HashTable
+    // Stores loaded Models with a key string
+    //
+    static std::map<std::string, Texture*> textureMap;
+
+    // Default Path used, so 'Users' won't need to use it
+    const std::wstring defaultPath = L"../Assets/Textures/";
+
+public:
+
+    // ... 'User' accessible methods via Singleton
+};
 ```
 
+### Singleton-based global access
+The use of the Singleton pattern can be contentious. Despite, providing convenient, globally accessible methods, it can also introduce tight coupling and hidden dependencies between systems. However, in the context of my engine, the pattern serves a specific purpose that helps support other developers.
 
+My Engine system is divided into two distinct levels: the Engine-level, which I develop and maintain, and the Game-level, where Game Developers can implement their own gameplay and supporting systems. Since I cannot predict where or how a developer may need to access a previously loaded asset, requiring assets to be passed explicitly through constructors or other dependency pathways could impose unnecessary restrictions on how new systems are designed and integrated.
 
+For example, I expect 'Users' to create thier own game objects and gameplay systems, as they develop their games. This will require access to assets across their own system. Since I cannot predict what these systems or objects will be, the Singleton not only allows convient access for developers, but also allows them to develop their game completely seperate from the Engine-level code.
+
+Therefore, the Singleton pattern is not used merely for convenience, but as a deliberate design choice to support extensibility at the Game level. By providing a consistent, centralized point of access to loaded assets, the system reduces integration overhead and gives developers greater flexibility when introducing new systems without modifying the Engine's existing architecture.
+
+### Centralized resource storage
+Each Asset Manager maintains a collection of its corresponding asset with a Hash_Map. This allows each individula asset to be easily identified with a key string. 
+
+```cpp
+static std::map<std::string, Texture*> textureMap;
+```
+
+This allows models to be retrieved by name rather than by file path or by knowledge of their construction process.
+I understand there are more effeicient ways, I could have stored each asset, but I went with Hash_Maps for their conveince, as I know remembering a name would be much easier for both me and other developers. 
+
+### Controlled initialization and termination through AssetAttorney
+
+The AssetAttorney provides a restricted access to engine-level operations, including loading default resources and terminating asset managers.
+
+The managers keep these operations private, only granting access to the main Engine class class via the Asset Attorney, creating a distinction between ordinary asset access and control over the asset system's lifecycle.
+
+This way the initialization and cleanup process is completely seperate from 'Users'.
 
