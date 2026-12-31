@@ -18,7 +18,8 @@ Keeping my OOP principles in mind, I had to ask questions such as:
 
 Below I will be going over these key features and systems, while emphasizing how they work and why that design was chosen, as well as areas I would like to improve. Its not a perfect Engine of course, but I believe it was and continues to be a good exercise in how a real system or tool might work
 
-[![Watch the demo](path/to/thumbnail.png)]([https://youtube.com](https://youtu.be/XUxvqQykrSw))
+[![Game Engine Demo](<img width="1326" height="678" alt="Tank_png" src="https://github.com/user-attachments/assets/0a12fa41-37a7-465d-96dd-a933c1d87578" />
+)]([https://youtube.com](https://youtu.be/XUxvqQykrSw))
 
 ## GameObject Management
 
