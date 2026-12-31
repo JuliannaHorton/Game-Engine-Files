@@ -2,7 +2,7 @@
 # Game-Engine-Files
 This repository is a collection of source files from Polliwog, a custom game engine I built over two quarters at DePaul University. I named it after the transitional stage between a tadpole and an adult frog (the idea was that this being my first engine marks a major step in my growth as a software engineer... although in hindsight, typing out "Polliwog" across dozens of files taught me the value of shorter project names).
 
-Note: I’ll be uploading a runnable build soon, but for now, this serves as a reference for my codebase. Below is a breakdown of the engine's core systems.
+Note: I took classes for programming graphics and game engines, because of this I transferred some files over from these classes that my professor André Berthiaume provided during class. Due to this there may be files, such as 'FreezeTime' in my Game Engine code, as well as some of the files relating to 'Graphic Objects' and 'Shaders' in my Graphics Code that Prof. Berthiaume wrote. In these cases you will see his name appear at the top of the file. Prof. Berthiaume also served as my instructor and advisor throughout the development of this project, providing feedback and guidance on planning out the system architecture,
 
 ## Introduction
 Over 6 months I developed a custom game engine from scratch, utilizing C++ and Direct X 11. To test this Engine I also built a game inside of my engine (Click the image below to watch a Demo on YouTube). 
