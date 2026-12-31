@@ -18,11 +18,7 @@ Keeping my OOP principles in mind, I had to ask questions such as:
 
 Below I will be going over these key features and systems, while emphasizing how they work and why that design was chosen, as well as areas I would like to improve. Its not a perfect Engine of course, but I believe it was and continues to be a good exercise in how a real system or tool might work
 
-
-
-
-
-https://youtu.be/XUxvqQykrSw
+[![Watch the demo](path/to/thumbnail.png)]([https://youtube.com](https://youtu.be/XUxvqQykrSw))
 
 ## GameObject Management
 
