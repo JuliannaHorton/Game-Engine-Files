@@ -1,3 +1,4 @@
+<img width="1326" height="678" alt="Tank_png" src="https://github.com/user-attachments/assets/934aaec6-6e91-4f5f-8403-51f76897337a" />
 # Game-Engine-Files
 This repository is a collection of source files from Polliwog, a custom game engine I built over two quarters at DePaul University. I named it after the transitional stage between a tadpole and an adult frog (the idea was that this being my first engine marks a major step in my growth as a software engineer... although in hindsight, typing out "Polliwog" across dozens of files taught me the value of shorter project names).
 
@@ -8,7 +9,8 @@ Over 6 months I developed a custom game engine from scratch, utilizing C++ and D
 
 This project required the development of a variety of systems, such as Asset Management, Collisions, and Lighting. Each of these systems required planning and direct application of Object Oriented Programming Principles, not only to make them work, but to make them scalable and usable for other programmers. I designed the Engine with the idea that other developers or 'Users' might also be using it. 
 
-Keeping my OOP principles in mind, I had to ask questions such as: 
+Keeping my OOP principles in mind, I had to ask questions such as: <img width="1326" height="678" alt="Screenshot 2026-12-31 020339" src="https://github.com/user-attachments/assets/f6d616c7-ac97-4967-8b49-5dd20819278c" />
+
 
 * *What would be the appropriate Data Structure here?*
 
