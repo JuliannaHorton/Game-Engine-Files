@@ -1,5 +1,4 @@
 // FlatPlane.h
-// Berthiaume Jan 2017
 
 #include <d3d11.h>
 
