@@ -5,7 +5,7 @@ This repository is a collection of source files from Polliwog, a custom game eng
 Note: I’ll be uploading a runnable build soon, but for now, this serves as a reference for my codebase. Below is a breakdown of the engine's core systems.
 
 ## Introduction
-Over 6 months I developed a custom game engine from scratch, utilizing C++ and Direct X 11. To test this Engine I also built a game inside of my engine (this is the video below). 
+Over 6 months I developed a custom game engine from scratch, utilizing C++ and Direct X 11. To test this Engine I also built a game inside of my engine (Click the image below to watch a Demo on YouTube). 
 
 This project required the development of a variety of systems, such as Asset Management, Collisions, and Lighting. Each of these systems required planning and direct application of Object Oriented Programming Principles, not only to make them work, but to make them scalable and usable for other programmers. I designed the Engine with the idea that other developers or 'Users' might also be using it. 
 
